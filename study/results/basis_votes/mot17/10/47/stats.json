@@ -1,0 +1,58 @@
+[
+  {
+    "dataset": "mot17",
+    "method": "min_dfs",
+    "scene": "10",
+    "seed": 47,
+    "checks": 32,
+    "threshold": 0.15,
+    "tp": 3377,
+    "pred": 4507,
+    "truth": 3631,
+    "f1": 0.8299336446301303,
+    "max_abs_error": 2.980232238769531e-07,
+    "changed": 0
+  },
+  {
+    "dataset": "mot17",
+    "method": "min_short",
+    "scene": "10",
+    "seed": 47,
+    "checks": 32,
+    "threshold": 0.15,
+    "tp": 3372,
+    "pred": 4511,
+    "truth": 3631,
+    "f1": 0.8282977155490051,
+    "max_abs_error": 2.980232238769531e-07,
+    "changed": 0
+  },
+  {
+    "dataset": "mot17",
+    "method": "split",
+    "scene": "10",
+    "seed": 47,
+    "checks": 40,
+    "threshold": 0.15,
+    "tp": 3377,
+    "pred": 4505,
+    "truth": 3631,
+    "f1": 0.8301376597836775,
+    "max_abs_error": 2.980232238769531e-07,
+    "changed": 0
+  },
+  {
+    "dataset": "mot17",
+    "method": "dfs",
+    "scene": "10",
+    "seed": 47,
+    "checks": 122,
+    "threshold": 0.15,
+    "tp": 3365,
+    "pred": 4503,
+    "truth": 3631,
+    "f1": 0.8273911974428325,
+    "max_abs_error": 2.980232238769531e-07,
+    "changed": 0
+  }
+]

@@ -1,0 +1,13 @@
+graph,method,clips,detectable,trials,comparisons,recall,all_corruptions
+base,root,512,512,1,21,0.880859375,0.880859375
+base,triangles,512,512,1,22,1.0,1.0
+base,dfs,512,512,1,122,1.0,1.0
+base,mc,512,512,64,122,1.0,1.0
+sparse,root,512,512,1,18,0.869140625,0.869140625
+sparse,triangles,512,512,1,17,1.0,1.0
+sparse,dfs,512,512,1,91,1.0,1.0
+sparse,mc,512,512,64,91,1.0,1.0
+no_triangles,root,512,511,1,11,0.87279843444227,0.87109375
+no_triangles,triangles,512,511,1,0,0.0,0.0
+no_triangles,dfs,512,511,1,66,1.0,0.998046875
+no_triangles,mc,512,511,64,66,1.0,0.998046875

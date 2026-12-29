@@ -1,0 +1,50 @@
+{
+  "out": "results/sparse504",
+  "device": "mps",
+  "methods": [
+    "ce",
+    "mc",
+    "dfs"
+  ],
+  "steps": 500,
+  "seeds": [
+    11,
+    23,
+    47
+  ],
+  "grid": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "tune_seed": 101,
+  "tune_steps": 200,
+  "fixed": "results/main/selection.json",
+  "eval_every": 100,
+  "batch": 16,
+  "width": 24,
+  "lr": 0.003,
+  "threads": 4,
+  "n_train": 1024,
+  "n_val": 128,
+  "n_test": 512,
+  "frames": 16,
+  "gaps": [
+    2,
+    3,
+    5
+  ],
+  "graph_seed": 504,
+  "drop": 0.2,
+  "noise": 1.0,
+  "turnover": 0.5,
+  "minimum": 5,
+  "objects": 12,
+  "fraction": 0.1,
+  "version": "6fb310c7f6f06a3f80c9e8b5e2da04e0def897f613c8f7db1dc242441ec1935e",
+  "python": "3.12.13",
+  "torch": "2.16.0",
+  "numpy": "2.6.0",
+  "scipy": "1.18.1",
+  "os": "Darwin arm64"
+}

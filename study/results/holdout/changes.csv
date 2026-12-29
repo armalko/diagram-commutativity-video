@@ -1,0 +1,8 @@
+scene,net_correct_3seeds,net_predicted_3seeds,net_false_3seeds,true_per_seed
+ETH-Bahnhof,220,259,39,3349
+ETH-Sunnyday,6,37,31,694
+KITTI-13,29,80,51,743
+KITTI-17,41,35,-6,852
+PETS09-S2L1,125,172,47,8940
+TUD-Campus,-2,3,5,63
+TUD-Stadtmitte,1,-2,-3,428

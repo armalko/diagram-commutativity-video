@@ -1,0 +1,87 @@
+{
+  "dags": 1024,
+  "boolean_labellings": 59049,
+  "essential_equations_in_both_families": 2670,
+  "temporal": [
+    {
+      "frames": 8,
+      "edges": 14,
+      "all_pairs": 21,
+      "triangles": 6,
+      "rank_connected": 7,
+      "dfs": 10,
+      "split": 8,
+      "minimum": 8
+    },
+    {
+      "frames": 12,
+      "edges": 26,
+      "all_pairs": 523,
+      "triangles": 14,
+      "rank_connected": 15,
+      "dfs": 50,
+      "split": 24,
+      "minimum": 20
+    },
+    {
+      "frames": 16,
+      "edges": 38,
+      "all_pairs": 10365,
+      "triangles": 22,
+      "rank_connected": 23,
+      "dfs": 122,
+      "split": 40,
+      "minimum": 32
+    },
+    {
+      "frames": 24,
+      "edges": 62,
+      "all_pairs": 3212748,
+      "triangles": 38,
+      "rank_connected": 39,
+      "dfs": 362,
+      "split": 72,
+      "minimum": 56
+    },
+    {
+      "frames": 32,
+      "edges": 86,
+      "all_pairs": 974257661,
+      "triangles": 54,
+      "rank_connected": 55,
+      "dfs": 730,
+      "split": 104,
+      "minimum": 80
+    },
+    {
+      "frames": 48,
+      "edges": 134,
+      "all_pairs": 89309149770424,
+      "triangles": 86,
+      "rank_connected": 87,
+      "dfs": 1850,
+      "split": 168,
+      "minimum": 128
+    },
+    {
+      "frames": 64,
+      "edges": 182,
+      "all_pairs": 8184256342220237173,
+      "triangles": 118,
+      "rank_connected": 119,
+      "dfs": 3482,
+      "split": 232,
+      "minimum": 176
+    }
+  ],
+  "triploid": {
+    "frames": 12,
+    "edges": 32,
+    "all_pairs": 96,
+    "triangles": 0,
+    "rank_connected": 21,
+    "dfs": 48,
+    "split": 48,
+    "minimum": 48
+  }
+}

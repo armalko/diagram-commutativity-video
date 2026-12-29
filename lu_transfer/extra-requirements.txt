@@ -1,0 +1,13 @@
+filterpy==2.0.0
+imageio==2.39.0
+lap==0.5.14
+lazy-loader==0.6
+loguru==0.8.0
+motmetrics==1.4.0
+opencv-python-headless==5.1.0.95
+pyyaml==6.0.5
+scikit-image==0.26.0
+tifffile==2026.12.12
+tqdm==4.70.2
+xmltodict==1.1.1
+yacs==0.1.8

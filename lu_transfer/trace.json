@@ -1,0 +1,23 @@
+{
+  "base": {
+    "before": 34,
+    "after": 41,
+    "threshold": 0.3,
+    "appearance": 0.009036177627712104,
+    "motion": 0.0
+  },
+  "revlocal": {
+    "before": 34,
+    "after": 41,
+    "threshold": 0.3,
+    "appearance": 0.12822371178562889,
+    "motion": 0.0
+  },
+  "revbridge": {
+    "before": 34,
+    "after": 34,
+    "threshold": 0.3,
+    "appearance": 0.45158679031336607,
+    "motion": 0.0
+  }
+}

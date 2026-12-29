@@ -1,0 +1,7 @@
+{
+  "labellings": 117649,
+  "incompatible": 29496,
+  "masked_false_passes": 7512,
+  "strict_false_rejections": 78012,
+  "merge_errors": 0
+}

@@ -1,0 +1,12 @@
+{
+  "first_step_with_proxy": 6,
+  "correct_target": 21,
+  "frame_stride": 4,
+  "frames": [
+    861,
+    869,
+    881
+  ],
+  "detections_at_step_7": 23,
+  "proxy_continuous_via_9": true
+}

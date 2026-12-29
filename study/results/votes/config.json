@@ -1,0 +1,20 @@
+{
+  "device": "cpu",
+  "sets": [
+    "main",
+    "triangle_free",
+    "real"
+  ],
+  "seeds": [
+    11,
+    23,
+    47
+  ],
+  "grid": [
+    0.0,
+    0.5,
+    2.0,
+    8.0,
+    32.0
+  ]
+}

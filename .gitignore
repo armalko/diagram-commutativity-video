@@ -1,0 +1,13 @@
+.venv/
+.work/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.DS_Store
+replication/
+tmp/
+*.zip
+*.log
+.env
+.env.*
+lu_transfer/Occlusion_Demo.html

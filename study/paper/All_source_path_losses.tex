@@ -1,0 +1,371 @@
+% Editable working draft. Typeset with XeLaTeX or Tectonic.
+% The optional Project PDF build adds running heads and numbers in build_note.py.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=25mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{HTML}{122C42}
+\definecolor{accent}{HTML}{007569}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\hypersetup{pdftitle={Evaluating all-source path losses on ordered DAGs},pdfauthor={Research working draft}}
+\pagestyle{empty}
+\linespread{1.10}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Id}{\mathrm{I}}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\heading}[1]{\par{\color{ink}\Large\bfseries #1}\par\smallskip}
+\newcommand{\subhead}[1]{\par\smallskip{\large\bfseries\color{accent} #1}\par}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+{\color{ink}\LARGE\bfseries Evaluating all-source path losses\\[3pt] on ordered directed acyclic graphs\par}
+\medskip
+{\color{accent}\textbf{Working draft for discussion}\quad Mathematical supplement to the association study\par}
+
+\textbf{Abstract.}
+A depth-first search from every source gives a family of equations that tests equality of all parallel path products. With matrix labels, the sum of squared defects of these equations can have quadratically many terms even on graphs with a small temporal window. We give a sweep that evaluates the original sum and its gradient using a number of arithmetic operations linear in the graph length at fixed matrix dimension and fixed frontier width. The sweep stores two candidate paths through their destinations and sets of earlier destinations. It allows arbitrary missing edges and arbitrary fixed local search orders. For a complete set of fixed time lags, a separate prefix recurrence gives a smaller implementation with logarithmic parallel depth.
+
+\subhead{1\quad What is being computed?}
+Let $G$ be a simple directed acyclic graph with supplied topological order $0,\ldots,n-1$ and a fixed order on each outgoing list. Edge $e$ carries $A_e\in\R^{k\times k}$. Write $X_p$ for the edge product along $p$ in traversal order and $X_{\varnothing}=\Id$. We use concrete matrices. Neither stochasticity nor invertibility is needed.
+
+For source $s$, write $T_s(v)$ for the first path that visits $v$ in depth-first search (DFS). Every reachable edge $e=(u,v)$ offers the path $T_s(u)e$. Compare that path with $T_s(v)$ unless they are identical. Let $\calC$ contain these pairs, indexed by source, with the first path to $v$ written first. We study the \emph{unnormalized} objective
+\begin{equation}\label{loss}
+ L=\sum_{(s,p,q)\in\calC} w_s \norm{X_p-X_q}_F^2,\qquad w_s\ge 0 .
+\end{equation}
+For $w_s>0$ at every source, $L=0$ in real arithmetic if and only if all parallel paths have equal products. Indeed, every tree-edge relation holds by definition. Applying the relations one edge at a time proves the statement by induction on path length \cite{ms}. No cancellation step is used. Replacing the checks by another complete set can change the value away from zero.
+
+\textbf{Motivation.} In a matching network, a product propagates a distribution over detections. A newly arriving person may lie outside the image of every path from an earlier frame. Differences on that person can disappear after precomposition. Search from every source resolves this obstruction. A permanently missing state allows rectangular detection maps to be padded.
+
+\textbf{Scope.} The input includes edge order. Computing an aggregate avoids the cost of listing every term. The real-arithmetic model allows matrix addition and transposition. Bounds for verification with a black-box monoid and results on minimum query sets concern different operations \cite{ms,murota,zhang}.
+
+\textbf{Main result.} For a supplied order exposing at most $b$ distinct future destinations at a cut, Theorem~\ref{bound} gives $O(n b^2 3^b k^3)$ arithmetic operations for the original objective and its gradient. Section 6 specializes to full temporal windows. Sections 10--12 give a second algorithm based on a path cover.
+
+\newpage
+\heading{2\quad Pending paths in a topological sweep}
+
+At a cut just before vertex $u$, let
+\[
+ B_u=\{t\ge u:\ \exists\, x<u\text{ with }(x,t)\in E\},\qquad
+ b=\max(1,\max_u |B_u|).
+\]
+The width counts distinct destinations on the unprocessed side. The number of crossing edges can be much larger. If all edges have length at most $h$, then $b\le h$. We assume $n\ge1$. Each outdegree is at most $b$ since all children occur in the next frontier.
+
+For example, form a directed chain and add the edge to the last vertex at every earlier vertex where it is missing. Just before the last vertex, $n-1$ edges cross the cut. At any time only the next chain vertex and the last vertex can be pending. For $n\ge3$ this gives $b=2$, although the DFS family has $(n-1)(n-2)/2$ equations.
+
+\subhead{A conceptual sweep for a single source}
+Introduce the empty path at $s$ when processing $s$. At each later step, pending candidates stop on their first unprocessed vertex. For each destination keep the lexicographically first candidate as its \emph{winner}. Park every other candidate as a \emph{loser} at that destination. At $u$ compare the winner with each loser ending there. Remove these candidates and extend only the winner along all outgoing edges, in the specified order. Candidates ending elsewhere remain pending. Whenever there is a choice, order paths by the outgoing edges at their first differing vertex.
+
+\begin{lemma}\label{lex}
+The winner at the instant $u$ is processed is $T_s(u)$ whenever $u$ is reachable. The other candidates at $u$ are precisely the alternatives in $\calC$ for the pair $(s,u)$.
+\end{lemma}
+\begin{proof}
+In an ordered DAG the first DFS path to a vertex is its lexicographically least path. In the unfolded path tree DFS visits branches in that order. Pruning a second visit to a vertex cannot remove any first visit to a descendant. The earlier visit has already explored every reachable descendant, since an earlier visit still on the recursion stack would give a cycle.
+
+The lexicographically least path to a vertex has least prefixes. Substituting a smaller prefix would give a smaller path to the same endpoint. Topological induction now shows that each incoming edge from a reachable tail contributes exactly one extension, using that tail's least path. Their least member is the DFS reference. Every other extension is one of the required checks.
+\end{proof}
+
+\subhead{What must be remembered?}
+A loser can never become the winner. Its earlier competitor remains available until the destination is processed, or is itself beaten by an even earlier candidate. For a loser, store the tag $(v,*)$. For a winner, store
+\[
+ (v,P),\qquad
+ P=\{t\in B_u:\text{ the winner at }t\text{ precedes the winner at }v\}.
+\]
+No order on $P$ is stored. All pending paths form a prefix-free collection because they stop on arrival at the unprocessed side. Consequently, the children of a winner replace it as one contiguous block in the full lexicographic order. The next page gives a local update for each tag that uses only this fact.
+
+\newpage
+\heading{3\quad Evolving ordered pairs without a full permutation}
+Write $D=(t_1,\ldots,t_d)$ for the outgoing list of $u$ and also use $D$ as a set in unions. A transition records the new tag and a right multiplier. Retaining a path uses multiplier $\Id$. Extending a path to $t_j$ uses $A_{ut_j}$.
+
+\subhead{The three tag transitions}
+\textbf{A parked loser.} A tag $(v,*)$ at $v=u$ has no successors. Otherwise the tag is retained.
+
+\textbf{The winner being expanded.} A tag $(u,P)$ produces one child for each $t_j$. Its tag is
+\[
+ \begin{cases}
+  (t_j,*) &\text{if }t_j\in P,\\
+  (t_j,P\cup\{t_1,\ldots,t_{j-1}\}) &\text{otherwise.}
+ \end{cases}
+\]
+The new child loses exactly when an existing earlier winner has its destination. Earlier siblings that lose to older candidates still name destinations already in $P$.
+
+\textbf{Another winner.} A tag $(v,P)$ with $v\ne u$ is retained unchanged if $u\notin P$. If $u\in P$ and $v\in D$, it becomes $(v,*)$. Otherwise, when $u\in P$ and $v\notin D$, it becomes $(v,(P\setminus\{u\})\cup D)$. Indeed, the earlier winner at $u$ has been replaced by its children. Any later winner displaced by them has its destination in $D$.
+
+\subhead{Two simultaneous candidates}
+For each source, consider the Cartesian square of its pending candidates. Include the diagonal. A new source injects one copy of $((u,\varnothing),(u,\varnothing))$ before expansion. This copy is additional even if an older source already has the same tags.
+
+Before the transition at $u$, accept pairs $((u,P),(u,*))$. Next, for each old ordered pair, take the Cartesian product of its two successor lists. Discard pairs with two losers. Preserve multiplicities when several transitions yield the same ordered pair of tags. An empty successor list gives no new pair.
+
+\begin{lemma}\label{product}
+The accepted occurrences, including their path witnesses, are in bijection with $\calC$.
+\end{lemma}
+\begin{proof}
+For one source, every surviving candidate has a unique parent, either itself before the update or the winner extended by its last edge. Taking the product therefore creates each successor pair exactly once. A discarded pair of losers can never be accepted or lead to an accepted pair. The three tag rules follow from the ordered block replacement on page 2 and preserve the exact winner or loser status of both candidates. Lemma~\ref{lex} identifies the accepted occurrences. Grouping by tags is valid since the successor lists depend only on the tags and the current outgoing list. This argument never pairs candidates of different sources.
+\end{proof}
+
+\textbf{Example.} Let the earlier set of the winner at $u$ be $\{v\}$ and let its children be $v,w$. The new arrival at $v$ loses. The new arrival at $w$ wins with earlier set $\{v\}$. If $w$ already had a later winner, that old candidate is now a loser. Its product must still be compared at $w$.
+
+
+\newpage
+\heading{4\quad An arithmetic bound for the full objective}
+
+For every ordered pair of tags, store a multiplicity and three $k\times k$ blocks
+\[
+ U=\sum w_s X^\top X,\qquad V=\sum w_s X^\top Y,\qquad
+ W=\sum w_s Y^\top Y .
+\]
+Here $(X,Y)$ is an actual pair of products from a common source. The sums range over all occurrences with the same tags. Never replace a sum of cross-products by a product of sums. The new source supplies $w_s\Id$ in all three slots. For a transition using multipliers $A,B$ the incoming contribution is
+\begin{equation}\label{move}
+ (A^\top U A,\ A^\top V B,\ B^\top W B).
+\end{equation}
+Add contributions for coincident states. On acceptance add $\tr(U+W-2V)$ to the answer. For the mean divide by the sum of accepted multiplicities, with zero for an empty family.
+
+\begin{theorem}\label{bound}
+For a supplied order of width $b$, the loss~\eqref{loss} and its first derivatives with respect to all edge entries admit an arithmetic circuit of size $O(n b^2 3^b k^3)$. Streaming the forward scalar evaluation needs $O(b^2 3^b k^2)$ numerical working storage apart from input and scheduling metadata. Structural preprocessing takes $O(n\,\mathrm{poly}(b)\,3^b)$ word operations with indexed sets of frontier vertices.
+\end{theorem}
+\begin{proof}
+The three-block invariant follows from $(XA)^\top(YB)=A^\top X^\top YB$. Each update is linear in the stored moments. By Lemma~\ref{product}, reading the trace at acceptance sums exactly~\eqref{loss}.
+
+For two distinct winners, fix their two destinations and their relative priority. Each other frontier vertex is before both, between them or after both, with absent destinations in the last category. Thus the earlier sets are nested, and there are at most $2b(b-1)3^{b-2}$ ordered pairs of distinct winners. Diagonal winners contribute at most $b2^{b-1}$ states and mixed pairs at most $2b^2 2^{b-1}$. For $b=1$ the first term is zero.
+
+A pair has at most one successor unless it contains a winner at $u$. Fixing one expanding winner leaves $O(b3^b)$ pairs and each has at most $b$ children when only one side expands. Two expanding winners form a diagonal, with at most $2^{b-1}$ choices and $b^2$ children each. The source injection adds at most $b^2$ more transitions. Consequently each layer uses $O(b^23^b)$ moves. Each move costs $O(k^3)$ scalar operations. Frontier subsets can be indexed locally, with duplicates combined by a trie on the two tags. Reverse differentiation of this scalar circuit has the same asymptotic arithmetic cost \cite{bs}. Retaining the full reverse tape may require storage linear in the number of layers.
+\end{proof}
+
+\newpage
+\heading{5\quad State counts and derivatives for link correction}
+
+\subhead{A family with many simultaneous states}
+Fix $b\ge2$ destinations. Place one earlier source for each permutation of these destinations, with edges to all of them in the permutation's order. After the destinations add a common sink reachable by one edge from each. The supplied order has width $b$. At the cut after the sources, all permutations occur as orders of pending winners.
+
+For any two distinct heads and either relative order, any partition of the remaining heads into the three priority regions can occur. There are exactly $2b(b-1)3^{b-2}$ states for distinct winners at that cut, plus $b2^{b-1}$ diagonal states. This realizes the state count for the unpruned representation. It is not a lower bound on the cost of every algorithm. Some states can make no contribution once the continuation is known.
+
+\subhead{Counting evidence that excludes the scored edge}
+Let $p=a e c$ and suppose $q$ omits $e$. For inference let $R$ denote products of observed-to-observed blocks, excluding the absorbing state. An eligible vote for $e$ is
+\begin{equation}\label{vote}
+ \nabla_{R_e}\langle R_a R_e R_c,R_q\rangle_F
+        = R_a^\top R_q R_c^\top .
+\end{equation}
+The equality follows by inserting an arbitrary differential in the trace. The transpose is an adjoint. It need not implement an inverse or a probabilistic reverse transition. Apply the symmetric rule for links unique to $q$. A common edge must receive no vote from its own comparison.
+
+\begin{proposition}
+All unnormalized branch votes for the DFS family can be computed within the arithmetic bound of Theorem~\ref{bound}.
+\end{proposition}
+\begin{proof}
+Use unit source weights and only the cross block $V$ in~\eqref{move}. On acceptance accumulate $\tr(V)$. In the reverse pass, block propagation into the previous $V$ whenever the two input tags describe the same winner. Still differentiate the multipliers in the current transition.
+
+For an accepted pair, the reference path and the tree path to the alternative's tail share exactly a tree prefix. After they split, their tree branches cannot rejoin. The alternative's final non-tree edge ends at the common target. This also covers a split immediately before that edge. Prior to the split, the two candidates form a diagonal winner. Afterwards, two distinct candidates from one source cannot have the same winner tag. The stopped derivative therefore removes exactly the shared prefix. Every other occurrence contributes~\eqref{vote}. The flag is determined by the tags, so this argument commutes with summing over sources.
+\end{proof}
+Run the same derivative on scalar labels equal to one to obtain the number of eligible occurrences of each edge. Divide by this count, returning zero when it vanishes. This computes a score, with no probabilistic calibration guarantee.
+
+The stop rule applies only to votes. For the derivative of the squared loss every edge must retain its gradient, including a common prefix that changes both route products.
+
+\newpage
+\heading{6\quad A smaller circuit for complete lag graphs}
+
+Fix a finite nonempty set $S$ of positive lags. Include every feasible edge $i\to i+h$ for $h\in S$ and visit children in increasing order. Let $m=\min S$ and let $H$ contain zero and every nonnegative integer combination of lags. At a reachable displacement $d$, $T(d)$ is the lexicographically first word in $S$ with sum $d$. Its first letter is the smallest $h$ such that $d-h\in H$. By Lemma~\ref{lex} it is the ordered DFS path at any translate.
+
+\subhead{Finitely many comparisons up to translation and prefix}
+A nontrivial check compares $T(d)$ and $T(d-h)h$ for a feasible last gap $h$. Remove initial copies of $m$ as long as both words start with $m$. If the remaining displacement is $d_0$, then $d_0-m$ or $d_0-h-m$ is outside $H$. Hence
+\[
+ d_0\in B\cup(B+S),\qquad B=\{a\in H:a-m\notin H\}.
+\]
+There is one member of $B$ in each reachable residue class modulo $m$, namely its smallest reachable representative. This remains true when the lags have a common divisor. Thus the remaining core comparisons have bounded length for fixed $S$.
+
+Conversely, take a core at position $i$. Every prefix $m^j$, $0\le j\le\lfloor i/m\rfloor$, gives a comparison starting at $i-jm$, since each prepended $m$ is the smallest feasible choice. Removing the maximal common run of $m$ is unique. No multiplicities are lost. For $S=\{2,3,5\}$ the four cores are
+\[
+ (23,32),\qquad (23,5),\qquad (222,33),\qquad (2222,35),
+\]
+where adjacent digits denote successive steps. At $n=16$ there are $11+11+10+8=40$ translated cores and 122 comparisons including the prefixed copies. For $n\ge6$, each displacement of at least five has two checks per start except six, which has one. Thus the full count is $2\sum_{d=5}^{n-1}(n-d)-(n-6)=n^2-10n+26$.
+
+\subhead{Keep every original weight}
+For the matrix on the incoming minimum step write $F_i=A_{i-m,i}$. A prefix product ending at $i$ is either the identity or a shorter prefix multiplied by $F_i$. Its weighted Gram sum is therefore
+\[
+ W_i=w_i\Id+F_i^\top W_{i-m}F_i ,
+\]
+omitting the second term for $i<m$. A core difference $\Delta_i$ contributes $\tr(\Delta_i^\top W_i\Delta_i)$. This follows by expanding $\sum_s w_s\norm{C_{s,i}\Delta_i}_F^2$ over the corresponding minimum-step prefixes $C_{s,i}$. Differentiate through $W_i$ for the loss. For votes use unit weights and stop derivatives on every shared edge, including any residual common part of the core.
+
+There are $O_S(n)$ matrix products. Composing $X\mapsto D+A^\top X A$ and then $X\mapsto E+B^\top X B$ gives the pair $(AB,E+B^\top D B)$. An associative prefix scan along each residue class gives logarithmic depth with linear work \cite{blelloch}. The template argument assumes all allowed edges are present. Theorem~\ref{bound} does not.
+
+
+\newpage
+\heading{7\quad Verification and numerical limitations}
+
+\subhead{Finite checks}
+We enumerated all forward graphs on five fixed vertices with all orders on each outgoing list. At a vertex with $d$ possible destinations there are $\sum_{j=0}^d d!/(d-j)!$ lists. Their product is $65\cdot16\cdot5\cdot2=10{,}400$ inputs. Direct DFS produced 38,604 nontrivial checks in total, counting multiplicities. Expanding the accepted pairs of the sweep reproduced every path multiset. Expansion is used only for validation.
+
+On 12 additional graphs of 16, 32 or 64 vertices, we compared the pair algorithm with explicit path products and their derivatives in double precision. The maximum absolute differences were $3.34\cdot 10^{-16}$ or less for the loss and branch votes, and $5.75\cdot10^{-18}$ or less for the gradient with respect to input logits. All integer vote counts matched. These checks exercise the implementation. The general justification is the invariant in Section 4.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Graph at $n=1{,}024$ & $b$ & DFS checks & Peak tag pairs & Transitions\\
+\midrule
+Lags 2, 3, 5 & 5 & 1,038,362 & 110 & 141,401\\
+Same graph, reverse order & 5 & 1,038,362 & 268 & 339,219\\
+Deleted edges, mixed order & 5 & 714,989 & 211 & 122,081\\
+Chain plus edges to the last vertex & 2 & 522,753 & 8 & 16,342\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each transition may perform several matrix multiplications. These counts describe the compiled schedule. A comparison of runtimes requires separate measurements. The deletion example uses independent removal probability $0.2$ and the fixed random seed 74.
+
+\subhead{Cancellation and a square-root variant}
+Computing $\tr(U+W-2V)$ can lose a small discrepancy. In a chain of 32 vertices, add an edge from every earlier vertex to the last, using increasing neighbour order. Consecutive edges carry $\Id_2$. All remaining edges carry $\left(\begin{smallmatrix}1-\epsilon&\epsilon\\0&1\end{smallmatrix}\right)$. With unit source weights the mean defect is $2\epsilon^2$. At $\epsilon=10^{-8}$ direct evaluation returned $2.00000001\cdot10^{-16}$ in double precision. The trace expansion returned zero.
+
+Instead maintain a factor $R=[R_1\ R_2]$ of the joint Gram matrix, so that
+\[
+ R^\top R=\begin{pmatrix}U&V\\ V^\top&W\end{pmatrix}.
+\]
+Start with $\sqrt{w_s}[\Id\ \Id]$, extend the blocks by $A$ and $B$, stack incoming factors and reduce by a thin QR factorization. Keep at most $2k$ rows. At acceptance use $\norm{R_1-R_2}_F^2$. Orthogonal reduction preserves the invariant. On this example the result was $2.00000013\cdot10^{-16}$. This is a forward diagnostic. No uniform relative error guarantee or derivative through rank-deficient QR is claimed.
+
+\newpage
+\heading{8\quad A simpler decision test for hard maps}
+
+When only the presence of an error matters, we can dispense with DFS priority. Let every vertex have up to $k$ real states. Pad indices and add an absorbing symbol $\bot$. An edge gives a function on these states, with $\bot$ fixed. Strict agreement rejects distinct outcomes of two parallel paths. Common-domain agreement rejects them only if both outcomes are real. The latter relation is not transitive. If three routes give $\bot,a,b$, comparing just with $\bot$ misses the conflict between $a$ and $b$.
+
+\begin{proposition}
+For the supplied order of width $b$, both decision problems can be solved in $O(n+b|E|(k+1)^2)$ time and $O(b^2(k+1)^2)$ auxiliary space, excluding the input. The decision procedure does not preserve the multiplicities in~\eqref{loss}.
+\end{proposition}
+\begin{proof}
+At each vertex $u$, initialize all pairs of distinct outgoing edges on every common starting state. A pair of partial routes is stored by its current endpoints $v<w$ and output states $(x,y)$. Always extend the earlier endpoint along each outgoing edge, swapping sides if the endpoints change order. In the common-domain test drop a pair as soon as either state is missing. In the strict test drop a pair with two missing states. At equal endpoints reject a disagreement, otherwise discard the pair. Merge identical records by set union.
+
+Every stored record has two actual route witnesses with a common origin. Future extensions depend only on the record. Conversely, take two conflicting paths and consider their first common vertex with conflicting states. The preceding common vertex, possibly the source, has a common real state, since two missing states cannot yield a conflict. In the common-domain case both paths are defined throughout. Between these common vertices the paths have disjoint interiors. The fork at the preceding common vertex is seeded, and advancing the earlier endpoint follows both subpaths to their first meeting. Discarding an agreeing meeting is safe because a later fork can be seeded there or farther along.
+
+The two endpoints always belong to the frontier at a cut. The active relations require at most $b^2(k+1)^2$ Boolean entries. At $u$, at most $b(k+1)^2$ entries can have earlier endpoint $u$. Each triggers at most $d^+(u)$ extensions. Seeding costs $O(d^+(u)^2(k+1))$. Sum over vertices and use $d^+(u)\le b$. Direct addressing by local frontier indices gives the stated bound. Sparse lists of active entries permit clearing only the occupied slots. Empty input needs no table. The implementation uses sparse sets and optionally stores additional witness history.
+\end{proof}
+
+\textbf{A real failure.} On 98 sampled MOT17 clips with three supervised models, 238 of 294 clip--seed pairs contained a common-domain conflict. A masked DFS reference missed nine, across six distinct clips. In scene 05, clip 0, seed 11, detection 3 at frame 1 gave $\bot$ via frame 3, target 0 via frame 4 and target 5 directly at frame 6. Indices are local and zero-based. This certifies conflicting predictions without deciding which track is correct. An independent per-source union test agreed on all 294 decisions.
+
+\newpage
+\heading{9\quad Connection to a learning experiment}
+
+The special case of Section 6 was implemented in a small graph neural network that associates detections between sampled frames. Each frame contributes up to 12 observed states and one absorbing state. We used the squared path loss with $w_s=1/\max(1,n_s)$, where $n_s$ is the number of real detections at source $s$. A padded or absorbing row has zero difference between parallel paths. Removing the absorbing row of the core difference and using the observed prefix blocks gives the same loss.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Device & Frames & Cached DFS & Prefix scan & Ratio\\
+\midrule
+Apple M5 Pro GPU & 16 & 2.92 ms & 4.23 ms & 0.69\\
+Apple M5 Pro GPU & 64 & 22.66 ms & 7.93 ms & 2.86\\
+Apple M5 Pro GPU & 128 & 58.65 ms & 17.04 ms & 3.44\\
+CPU, four threads & 128 & 137.92 ms & 34.08 ms & 4.05\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Timings cover the network, supervision, regularizer, gradients, clipping and AdamW. Each value is the median of ten blocks of four updates, with five warm-up steps, four clips per batch and device-resident data. The methods alternated order. The ratio divides the cached time by the scan time before rounding. These measurements apply to the complete-lag implementation. The pair algorithm for irregular graphs has larger constants.
+
+The original tracking motivation draws on path consistency \cite{lu}. In the paired synthetic study, adding the penalty to training reduced the mean held-out residual but did not improve link F1. Using~\eqref{vote} on a frozen network improved individual links on a separate dataset. A whole-video identity diagnostic showed no consistent gain. The accompanying course report describes these experiments and their limitations.
+
+\subhead{A comparison that controls which branches are scored}
+
+A second finding motivated a different analysis of the same DFS equations. Consider a pair of paths $Cp,Cq$ with common prefix $C$. Testing equality of $p,q$ may reveal a disagreement erased by $C$. Equality after precomposition does not in general imply equality of the branches. In the inference experiment the two versions use identical branch edges. The prefix changes their weights through a Gram matrix.
+
+On the regular graph of Section 6, all comparisons from the first two frames generate exactly the 40 pairs that start at a split, once their common prefixes are removed. Sections 10--11 give a graph-theoretic explanation and recover the original loss by a second parameterization. Section 12 reports a paired experiment using the 40 branch pairs.
+
+\textbf{Research status.} The numerical experiments motivated these derivations. They compare explicit implementations on specified inputs. The results do not establish publication priority. The course report gives the full empirical protocol and the identity-level diagnostic.
+
+\newpage
+\heading{10\quad Which searches generate all the necessary tests?}
+
+For every non-sink $u$ let $f(u)$ be its first outgoing neighbour. For each $v$ in the image of $f$, select one arc $u\to v$ with $f(u)=v$. This gives a disjoint path cover, including isolated vertices. Each vertex has at most one selected incoming and one selected outgoing edge, and there is no cycle. The cover has $h=n-|\mathrm{im}(f)|$ heads. Let $r(s)$ be the head of the selected chain containing $s$.
+
+\begin{lemma}\label{spine}
+For $r=r(s)$, the subtree at $s$ of the ordered DFS tree rooted at $r$ is exactly the ordered DFS tree rooted at $s$.
+\end{lemma}
+\begin{proof}
+The selected chain from $r$ to $s$ always takes the first child. Thus the search enters $s$ with only that chain visited. Acyclicity excludes a path back to a proper ancestor. From that instant the recursive search at $s$ therefore behaves just as a fresh search at $s$. It finishes before any remaining branch at an ancestor is visited.
+\end{proof}
+
+For each head $r$ build only its DFS tree. Write $B_{zv}$ for the product on its tree path from ancestor $z$ to $v$. For each reachable non-tree edge $e=(x,y)$, let $z$ be the lowest common ancestor of $x,y$. Store the comparison
+\begin{equation}\label{split}
+ B_{zy}=B_{zx}A_e .
+\end{equation}
+
+\begin{theorem}\label{cover}
+In any monoid, the comparisons~\eqref{split} are necessary and sufficient for path independence. As a set without multiplicity they are exactly the all-source DFS checks whose two paths have different first edges.
+\end{theorem}
+\begin{proof}
+Every comparison is between parallel paths. A tree path suffix starting at $z$ is the least path between its endpoints, by the substitution argument of Lemma~\ref{lex}. The two branches diverge at $z$, including the case $z=x$ where the second branch is just $e$. Thus each record is a check of the stated form.
+
+Conversely, a DFS comparison from $s$ occurs in the subtree at $s$ of the tree for $r(s)$ by Lemma~\ref{spine}. Its non-tree edge is still a non-tree edge and $s$ is an ancestor of $z$. The original check follows by precomposing~\eqref{split} with $B_{sz}$. If the two original first edges differ, $s=z$, so that pair is itself a stored comparison. The full all-source test is sufficient by Section 1.
+\end{proof}
+
+\textbf{Order choice.} If neighbour order is free, put the arcs of a maximum bipartite matching between left and right copies of the vertices first. Every distinct first child can supply one matching edge. A matching of size $\nu$ therefore minimizes $h$ at $n-\nu$. This is the usual path-cover reduction \cite{erickson}. Reordering can change the value of the loss. Theorem~\ref{cover} applies to a fixed order.
+
+\newpage
+\heading{11\quad Recovering weights on the trees of the cover}
+
+Removing the prefix gives a complete logical test. A weighted loss requires restoring the numerical action and multiplicity of all prefixes. For a tree rooted at $r$, assign $d_v=w_v$ if $r(v)=r$, and $d_v=0$ otherwise. Write $u$ for the tree parent of $v$ and set
+\[
+ W_r=d_r\Id,\qquad W_v=d_v\Id+A_{uv}^{\top}W_uA_{uv}.
+\]
+
+\begin{theorem}
+For each record $(r,z,e)$ of Section 10 let $\Delta=B_{zy}-B_{zx}A_e$. The sum of $\tr(\Delta^\top W_z\Delta)$ over all records is exactly~\eqref{loss}. For $m=|E|$ the loss and its first derivatives use $O(h(n+m)\log(2n)k^3)$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+For the record in question, the possible sources are precisely the ancestors $s$ of $z$ with $r(s)=r$, including $z$ itself when eligible. Each sees the entire comparison by Lemma~\ref{spine}. Each original term belongs to exactly one tree by the owner rule. Induction gives $W_z=\sum_s w_sB_{sz}^{\top}B_{sz}$ over precisely these ancestors. Substituting this identity proves the formula, including repeated records in different trees.
+
+For one tree precompute binary ancestors and ordered products on segments of length $2^j$. Each longer segment concatenates two shorter segments in traversal order. A lowest common ancestor and the two products below it take $O(\log(2n))$ indexed steps and products per query. Each tree costs $O((n+m)\log(2n))$ such operations, including preprocessing. The Gram recurrence takes two products per tree edge. Ordinary dense multiplication and reverse differentiation \cite{bs} give the result. This simple bound leaves room for more specialized tree-product algorithms \cite{alon}.
+\end{proof}
+
+The logical test alone uses at most $hm$ equality comparisons and $O(h(n+m)\log(2n))$ monoid multiplications. This is useful for small $h$. Large $h$ can make the original algorithm preferable. The restriction to a parameterized DAG family is essential.
+
+For link votes use unit source weights, observed blocks and the cross term $\tr(B_{zy}^\top W_z B_{zx}A_e)$. Stop differentiation through $W_z$ to exclude common edges. Counts follow from the integer number of owned ancestors at $z$. For each such unit, add one at $x$ and $y$, subtract two at $z$, and credit $e$ directly. Subtree sums give the counts on the incoming tree edges.
+
+\textbf{Checks.} On the 10,400 inputs of Section 7 we obtained 35,202 records and 34,632 distinct records, exactly reproducing all 38,604 original terms with multiplicities. The largest loss, gradient or vote discrepancy on 24 float64 tests was below $4\cdot 10^{-16}$. With 16,384 steps and lags $2,3,5$, two trees represent 268,271,642 terms using 65,512 records. These are structural counts.
+
+\newpage
+\heading{12\quad The effect of a shared prefix on inference}
+
+In the 16-frame graph, the chains start at 0 and 1. The four templates of Section 6 all start with distinct edges. Each translated template has a unique lift by the maximum possible number of steps of two. This brings its start to 0 or 1. Conversely each check rooted at either of these frames strips to that unique template occurrence. The resulting bijection preserves every eligible branch edge.
+
+For a shared observed prefix $C$ and suffixes $P,Q$, compare branch derivatives of $\langle P,C^\top C Q\rangle_F$ with those of $\langle P,Q\rangle_F$. There are 40 comparisons and 175 eligible contributions in each case. Counts are identical on every edge. If $C$ represents a hard partial injection, $C^\top C$ is the diagonal projection onto the detections reached by that prefix. Soft products can also mix rows.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Data & Source rows & Two roots & At the split & Change (pp)\\
+\midrule
+MOT17 & All & 89.459 & 89.754 & $+0.295$\\
+MOT20 & All & 86.947 & 87.335 & $+0.388$\\
+MOT17 & Unreached & 80.644 & 81.379 & $+0.736$\\
+MOT20 & Unreached & 77.345 & 79.467 & $+2.122$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table gives exploratory link F1 percentages averaged over three seeds with vote weight two. Unreached rows are outside every hard path image from either start. Random pairs with the same split endpoint quotas scored 81.440 and 79.634 on the two unreached groups. They also contain a sufficient basis on this graph.
+
+We then fixed the comparison and held out seven \href{https://motchallenge.net/data/MOT15/}{MOT15} videos after screening for overlap. Starting at the split increased F1 from 70.842 to 71.244, a gain of 0.401 percentage points before rounding. Five videos improved. The paired 95\% interval was $[0.052,0.971]$. See the course report for selection, controls and limitations.
+
+The sweep of Sections 2--5 resembles products of weighted automata \cite{mohri}. Its worst-case dependence on frontier width remains open. The cover construction gives a different parameter. A narrow frontier can coexist with many path heads, and a single chain can have a wide frontier.
+
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\raggedright
+\bibitem{ms} A. Malko and I. Spiridonov. \href{https://arxiv.org/abs/2509.11331}{Tight complexity bounds for diagram commutativity verification}. 2025, Section 6.3.
+\bibitem{murota} K. Murota and S. Fujishige. \href{https://www.sciencedirect.com/science/article/pii/0166218X87900102}{Finding a homotopy base for directed paths in an acyclic graph}. Discrete Applied Mathematics, 1987.
+\bibitem{zhang} Z. Zhang et al. \href{https://arxiv.org/abs/1812.11647}{Path-Invariant Map Networks}. CVPR, 2019.
+\bibitem{bs} W. Baur and V. Strassen. \href{https://www.sciencedirect.com/science/article/pii/030439758390110X}{The complexity of partial derivatives}. Theoretical Computer Science, 1983.
+\bibitem{blelloch} G. E. Blelloch. \href{https://www.cs.cmu.edu/afs/cs.cmu.edu/project/scandal/public/papers/CMU-CS-90-190.html}{Prefix Sums and Their Applications}. CMU-CS-90-190, 1990.
+\bibitem{lu} Z. Lu et al. \href{https://arxiv.org/abs/2404.05136}{Self-Supervised Multi-Object Tracking with Path Consistency}. CVPR, 2024.
+\bibitem{mohri} M. Mohri. \href{https://cs.nyu.edu/~mohri/pub/hwa.pdf}{Weighted Automata Algorithms}. Handbook of Weighted Automata, 2009.
+\bibitem{erickson} J. Erickson. \href{https://jeffe.cs.illinois.edu/teaching/algorithms/book/Algorithms-JeffE.pdf\#page=379}{Algorithms}, Section 11.5, Disjoint-Path Covers. 2019.
+\bibitem{alon} N. Alon and B. Schieber. \href{https://arxiv.org/abs/2406.06321}{Optimal Preprocessing for Answering On-Line Product Queries}. arXiv:2406.06321.
+\end{thebibliography}
+}
+\end{document}

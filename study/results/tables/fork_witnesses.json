@@ -1,0 +1,200 @@
+[
+  {
+    "scene": "05",
+    "seed": 11,
+    "clip": 0,
+    "source": 1,
+    "row": 3,
+    "target": 6,
+    "left": [
+      4,
+      12
+    ],
+    "right": [
+      5
+    ],
+    "outcomes": [
+      0,
+      5
+    ]
+  },
+  {
+    "scene": "05",
+    "seed": 11,
+    "clip": 7,
+    "source": 0,
+    "row": 2,
+    "target": 12,
+    "left": [
+      2,
+      17,
+      30
+    ],
+    "right": [
+      0,
+      6,
+      14,
+      28
+    ],
+    "outcomes": [
+      2,
+      1
+    ]
+  },
+  {
+    "scene": "05",
+    "seed": 23,
+    "clip": 5,
+    "source": 1,
+    "row": 3,
+    "target": 11,
+    "left": [
+      4,
+      14,
+      27
+    ],
+    "right": [
+      3,
+      11,
+      25
+    ],
+    "outcomes": [
+      4,
+      2
+    ]
+  },
+  {
+    "scene": "05",
+    "seed": 23,
+    "clip": 7,
+    "source": 0,
+    "row": 2,
+    "target": 12,
+    "left": [
+      2,
+      17,
+      30
+    ],
+    "right": [
+      0,
+      6,
+      14,
+      28
+    ],
+    "outcomes": [
+      2,
+      1
+    ]
+  },
+  {
+    "scene": "05",
+    "seed": 23,
+    "clip": 20,
+    "source": 0,
+    "row": 3,
+    "target": 13,
+    "left": [
+      0,
+      6,
+      12,
+      20,
+      33
+    ],
+    "right": [
+      2,
+      16,
+      26
+    ],
+    "outcomes": [
+      3,
+      0
+    ]
+  },
+  {
+    "scene": "05",
+    "seed": 47,
+    "clip": 7,
+    "source": 0,
+    "row": 2,
+    "target": 12,
+    "left": [
+      2,
+      17,
+      30
+    ],
+    "right": [
+      0,
+      6,
+      14,
+      28
+    ],
+    "outcomes": [
+      2,
+      1
+    ]
+  },
+  {
+    "scene": "05",
+    "seed": 47,
+    "clip": 20,
+    "source": 0,
+    "row": 3,
+    "target": 13,
+    "left": [
+      0,
+      6,
+      12,
+      20,
+      33
+    ],
+    "right": [
+      2,
+      16,
+      26
+    ],
+    "outcomes": [
+      3,
+      0
+    ]
+  },
+  {
+    "scene": "05",
+    "seed": 47,
+    "clip": 21,
+    "source": 3,
+    "row": 0,
+    "target": 10,
+    "left": [
+      11,
+      24
+    ],
+    "right": [
+      9,
+      17
+    ],
+    "outcomes": [
+      0,
+      3
+    ]
+  },
+  {
+    "scene": "13",
+    "seed": 23,
+    "clip": 11,
+    "source": 1,
+    "row": 2,
+    "target": 8,
+    "left": [
+      5,
+      18
+    ],
+    "right": [
+      3,
+      11
+    ],
+    "outcomes": [
+      1,
+      0
+    ]
+  }
+]

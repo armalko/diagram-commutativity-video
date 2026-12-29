@@ -1,0 +1,15 @@
+{
+  "finite": {
+    "labellings": 117649,
+    "strict_failures": 107508,
+    "incompatible": 29496,
+    "mismatches": 0
+  },
+  "mot17": {
+    "clips_by_seed": 294,
+    "incompatible": 238,
+    "strict_failures": 281,
+    "masked_misses": 9,
+    "mismatches": 0
+  }
+}

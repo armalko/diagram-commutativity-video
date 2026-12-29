@@ -1,0 +1,40 @@
+study,start,end,sizes,quota,probability
+two_roots,2,7,1 1 1,0,0
+two_roots,2,8,1 1,0,0
+two_roots,3,8,1 1 1,0,0
+two_roots,3,9,1 1,0,0
+two_roots,4,9,1 1 1,0,0
+two_roots,4,10,1 1,0,0
+two_roots,5,10,1 1 1,0,0
+two_roots,5,11,1 1,0,0
+two_roots,6,11,1 1 1,0,0
+two_roots,6,12,1 1,0,0
+two_roots,7,12,1 1 1,0,0
+two_roots,7,13,1 1,0,0
+two_roots,8,13,1 1 1,0,0
+two_roots,8,14,1 1,0,0
+two_roots,9,14,1 1 1,0,0
+two_roots,9,15,1 1,0,0
+two_roots,10,15,1 1 1,0,0
+sparse501,4,11,2 2,2,14/15
+sparse502,2,9,1 2,1,2/3
+sparse502,5,12,1 2,1,2/3
+sparse503,2,9,2 2,2,14/15
+sparse503,5,13,2 1,1,2/3
+sparse504,6,13,1 2,1,2/3
+triploid444,0,8,1 1 1 1,3,4/5
+triploid444,0,9,1 1 1 1,3,4/5
+triploid444,0,10,1 1 1 1,3,4/5
+triploid444,0,11,1 1 1 1,3,4/5
+triploid444,1,8,1 1 1 1,3,4/5
+triploid444,1,9,1 1 1 1,3,4/5
+triploid444,1,10,1 1 1 1,3,4/5
+triploid444,1,11,1 1 1 1,3,4/5
+triploid444,2,8,1 1 1 1,3,4/5
+triploid444,2,9,1 1 1 1,3,4/5
+triploid444,2,10,1 1 1 1,3,4/5
+triploid444,2,11,1 1 1 1,3,4/5
+triploid444,3,8,1 1 1 1,3,4/5
+triploid444,3,9,1 1 1 1,3,4/5
+triploid444,3,10,1 1 1 1,3,4/5
+triploid444,3,11,1 1 1 1,3,4/5

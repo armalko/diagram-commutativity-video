@@ -1,0 +1,83 @@
+{
+  "reference_device": "mps",
+  "repeated_device": "cpu",
+  "scope": "Independent retuning and 39 fits on identical synthetic data. Totals count model decisions, including repeats on the same clips.",
+  "selections": {
+    "main": {
+      "reference": {
+        "ce": 0.0,
+        "triangle": 0.1,
+        "mc": 1.0,
+        "dfs": 1.0,
+        "exact": 0.1,
+        "all": 1.0
+      },
+      "cpu": {
+        "ce": 0.0,
+        "triangle": 0.1,
+        "mc": 1.0,
+        "dfs": 1.0,
+        "exact": 0.1,
+        "all": 1.0
+      }
+    },
+    "repeat": {
+      "reference": {
+        "ce": 0.0,
+        "mc": 1.0,
+        "dfs": 1.0
+      },
+      "cpu": {
+        "ce": 0.0,
+        "mc": 1.0,
+        "dfs": 1.0
+      }
+    }
+  },
+  "matching_selections": true,
+  "models": 39,
+  "changed_models": 1,
+  "changed_assignments": 2,
+  "active_assignments": 5261295,
+  "largest_abs_f1_shift_pp": 0.0011720998930320192,
+  "reference": {
+    "f1": {
+      "ce": 0.8696733976732329,
+      "dfs": 0.869201759112566,
+      "mc": 0.8693812267013981
+    },
+    "dfs_minus_mc": {
+      "seeds": 10,
+      "clips": 512,
+      "delta_pp": -0.01794675888320496,
+      "sd_pp": 0.020281384084340312,
+      "min_pp": -0.05440034165155039,
+      "max_pp": 0.008551115570165635,
+      "positive": 2,
+      "clip_lo": -0.03319116547158238,
+      "clip_hi": -0.0023836937793648505,
+      "cross_lo": -0.039955450709824925,
+      "cross_hi": 0.003185412105699244
+    }
+  },
+  "cpu": {
+    "f1": {
+      "ce": 0.8696745697731257,
+      "dfs": 0.869201759112566,
+      "mc": 0.8693812267013981
+    },
+    "dfs_minus_mc": {
+      "seeds": 10,
+      "clips": 512,
+      "delta_pp": -0.01794675888320496,
+      "sd_pp": 0.020281384084340312,
+      "min_pp": -0.05440034165155039,
+      "max_pp": 0.008551115570165635,
+      "positive": 2,
+      "clip_lo": -0.03319116547158238,
+      "clip_hi": -0.0023836937793648505,
+      "cross_lo": -0.039955450709824925,
+      "cross_hi": 0.003185412105699244
+    }
+  }
+}

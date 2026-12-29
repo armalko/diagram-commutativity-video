@@ -1,0 +1,5 @@
+# Exact bases as an exploratory ablation
+
+After the primary results, compare four families chosen by structure. All are sufficient for exact commutativity. Use the same beta = 2 and original frozen costs for the 11, 23 and 47 models on 1,024 fresh synthetic clips, the seven MOT17 folds and all MOT20 scenes. Compare the two 32-equation families (a DFS subset, and a shortest-path star), 40 DFS pairs with distinct first edges, and all 122 DFS pairs. Verify the numerical implementation of the grouped formulas against direct votes. Use the full graph.
+
+For training, compare the three smaller families and the height-minimizing tree to the existing DFS run. Use the original 10 paired seeds and 500 updates, the original validation threshold procedure, and lambda = 1 in every arm. The choice of one common weight is diagnostic. No additional tuning. Evaluate link micro-F1, common probe residual, and calibration. Attributing changes solely to cardinalities would require extra assumptions about how the pairs are selected.

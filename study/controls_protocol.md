@@ -1,0 +1,11 @@
+# Inference controls
+
+These are post-hoc diagnostics of the fixed-beta result. They were planned after the external link comparison. Freeze all assignments at the same original costs. Use beta = 2 for every method. Repeat seeds 11, 23, 47 on all seven MOT17 detector folds, four MOT20 scenes and the full and irregular fresh synthetic graphs.
+
+- **One spanning forest**. Choose an undirected forest by Kruskal, shortest temporal gap first, then increasing frame indices. Each non-forest edge gives one cycle. For every edge of such a cycle the rest of the cycle provides a walk between its endpoints. Traverse a reverse edge by its transpose as a score. Aggregate the walk products exactly as for path votes. This is a usable heuristic even when the transformations have no inverse. Its fundamental cycles need not be directed path pairs.
+- **All short cycles**. For each edge use every simple alternative walk with two or three edges in the undirected graph. This includes cycles with alternating time directions. There is no orientation restriction or additional learning.
+- **Depth-first, reverse, height, breadth-first**. Compare the original and reverse DFS references, a single shortest-hop tree per source, and the tree minimizing the uniform propagation bound. Each uses the same number of comparison slots. This tests whether the chosen tree matters for accuracy.
+- **Path sampling**. For MC retain the existing draw and add seven independent draws, using seeds 8700 + model seed + 10000 times replicate index. Report the spread and mean across draws. Pooling their votes is an additional higher-cost baseline. The eight draws per model are not independent training runs.
+- **Evidence ablations**. Separate the original DFS vote into (a) changing the probability of a real match, keeping the conditional target distribution fixed, and (b) changing the conditional target distribution while preserving the model's probability of any real match. These use the exact same accumulated evidence. Both run Hungarian assignment as usual.
+
+No subsequent result from this file can replace the already specified primary analysis. A failure to beat a simpler heuristic on a given distribution does not invalidate a worst-case verification theorem. Conversely, that theorem gives no performance guarantee for this heuristic.

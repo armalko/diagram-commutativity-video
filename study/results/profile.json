@@ -1,0 +1,144 @@
+{
+  "config": {
+    "devices": [
+      "cpu",
+      "mps"
+    ],
+    "threads": 4,
+    "steps": 30,
+    "warmup": 6,
+    "batch": 16,
+    "width": 24,
+    "methods": [
+      "ce",
+      "triangle",
+      "dfs",
+      "mc",
+      "exact"
+    ],
+    "output": "results/profile.json"
+  },
+  "torch": "2.16.0",
+  "runs": [
+    {
+      "device": "cpu",
+      "method": "ce",
+      "seconds_per_step": 0.011015905579552055,
+      "ce_start": 1.5434516668319702,
+      "ce_end": 0.578069269657135,
+      "reg": 0.0,
+      "multiplications": 0.0,
+      "comparisons": 0.0,
+      "mc_prep_ms": 0.0,
+      "params": 3291
+    },
+    {
+      "device": "cpu",
+      "method": "triangle",
+      "seconds_per_step": 0.012025998594860235,
+      "ce_start": 1.5449045896530151,
+      "ce_end": 0.5656673908233643,
+      "reg": 0.11269466578960419,
+      "multiplications": 22.0,
+      "comparisons": 22.0,
+      "mc_prep_ms": 0.0,
+      "params": 3291
+    },
+    {
+      "device": "cpu",
+      "method": "dfs",
+      "seconds_per_step": 0.015392318026473124,
+      "ce_start": 1.543655514717102,
+      "ce_end": 0.5684030055999756,
+      "reg": 0.07554081082344055,
+      "multiplications": 187.0,
+      "comparisons": 122.0,
+      "mc_prep_ms": 0.0,
+      "params": 3291
+    },
+    {
+      "device": "cpu",
+      "method": "mc",
+      "seconds_per_step": 0.017606704169884323,
+      "ce_start": 1.5433300733566284,
+      "ce_end": 0.5694364905357361,
+      "reg": 0.07998502999544144,
+      "multiplications": 265.1388888888889,
+      "comparisons": 122.0,
+      "mc_prep_ms": 0.2807278341303269,
+      "params": 3291
+    },
+    {
+      "device": "cpu",
+      "method": "exact",
+      "seconds_per_step": 0.03819844167058666,
+      "ce_start": 1.5434166193008423,
+      "ce_end": 0.5695707201957703,
+      "reg": 0.08353933691978455,
+      "multiplications": 1232.0,
+      "comparisons": 122.0,
+      "mc_prep_ms": 0.0,
+      "params": 3291
+    },
+    {
+      "device": "mps",
+      "method": "ce",
+      "seconds_per_step": 0.005126433338349065,
+      "ce_start": 1.5434516668319702,
+      "ce_end": 0.5780692100524902,
+      "reg": 0.0,
+      "multiplications": 0.0,
+      "comparisons": 0.0,
+      "mc_prep_ms": 0.0,
+      "params": 3291
+    },
+    {
+      "device": "mps",
+      "method": "triangle",
+      "seconds_per_step": 0.005252136088286837,
+      "ce_start": 1.5449045896530151,
+      "ce_end": 0.5656673908233643,
+      "reg": 0.112694650888443,
+      "multiplications": 22.0,
+      "comparisons": 22.0,
+      "mc_prep_ms": 0.0,
+      "params": 3291
+    },
+    {
+      "device": "mps",
+      "method": "dfs",
+      "seconds_per_step": 0.005381813909237584,
+      "ce_start": 1.543655514717102,
+      "ce_end": 0.568402886390686,
+      "reg": 0.07554079592227936,
+      "multiplications": 187.0,
+      "comparisons": 122.0,
+      "mc_prep_ms": 0.0,
+      "params": 3291
+    },
+    {
+      "device": "mps",
+      "method": "mc",
+      "seconds_per_step": 0.010961523636554678,
+      "ce_start": 1.5433300733566284,
+      "ce_end": 0.5694365501403809,
+      "reg": 0.07998500764369965,
+      "multiplications": 265.1388888888889,
+      "comparisons": 122.0,
+      "mc_prep_ms": 4.715730467190345,
+      "params": 3291
+    },
+    {
+      "device": "mps",
+      "method": "exact",
+      "seconds_per_step": 0.008094395836815238,
+      "ce_start": 1.5434165000915527,
+      "ce_end": 0.5695707201957703,
+      "reg": 0.08353931456804276,
+      "multiplications": 1232.0,
+      "comparisons": 122.0,
+      "mc_prep_ms": 0.0,
+      "params": 3291
+    }
+  ]
+}
